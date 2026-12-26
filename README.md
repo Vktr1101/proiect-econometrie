@@ -2,6 +2,15 @@
 
 Proiect de analiză econometrică dezvoltat în **R** / **RStudio**. Mediul și dependențele sunt gestionate cu ajutorul pachetului **`renv`**, pentru ca toți membrii echipei să folosească exact aceleași versiuni ale librăriilor.
 
+## Aplicația 1: „Cine cumpără online?”
+
+* [GHID_PUSH.md](GHID_PUSH.md) – cine ce fișiere urcă, în ce ordine și cum.
+* `scripts/` – cele trei părți ale analizei, care se rulează în ordine (01, 02, 03).
+* `explicatii/` – cum se citește fiecare rezultat, câte un fișier pentru fiecare parte.
+* `data/` și `output/` – datele Eurostat, graficele și tabelele.
+
+---
+
 ## Structura proiectului
 
 ### Fișiere existente în prezent
