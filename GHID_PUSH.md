@@ -42,6 +42,8 @@ Ca să puteți face push, contul vostru de GitHub trebuie să fie adăugat de Vi
 renv::restore()
 ```
 
+Până urcă toți trei, la deschiderea proiectului apare mesajul „The project is out-of-sync”. Este normal: `renv.lock` conține deja pachetele pentru toate cele trei părți. **Nu rulați `renv::snapshot()` până atunci**, pentru că ar scoate din listă pachetele colegilor.
+
 **3. Copiați conținutul folderului vostru** peste folderul proiectului. Folderele `scripts`, `output` și `explicatii` se completează. Doar la Victor, Windows întreabă dacă înlocuiește `main.R`: răspundeți Da.
 
 **4. Rulați și înțelegeți partea voastră.** Deschideți scriptul vostru și rulați-l linie cu linie, cu Ctrl+Enter, având alături fișierul din `explicatii`. Dacă un rezultat diferă de cel din explicații, opriți-vă și întrebați înainte de push.
