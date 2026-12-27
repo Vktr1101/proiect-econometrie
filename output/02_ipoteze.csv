@@ -1,0 +1,6 @@
+"test","H0","model_1","model_2"
+"RESET","forma este corecta",0,0.2634
+"Breusch-Pagan","varianta constanta",0.3571,0.015
+"White","varianta constanta",0.6452,0.1766
+"Jarque-Bera","erori normale",0.8136,0.8893
+"Shapiro-Wilk","erori normale",0.2949,0.3292
