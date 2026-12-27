@@ -16,8 +16,8 @@
 #  Citește:  data/date_eurostat.xlsx
 #  Scrie:    data/date_curate.csv (folosit de părțile 2 și 3) și output/01_*
 #
-#  Structura urmează Seminarul 7. Codul a fost scris de Claude (Anthropic),
-#  la cererea echipei; folosirea lui se declară în Anexa 1.
+#  Structura urmează Seminarul 7. Claude (Anthropic) a făcut redactarea
+#  preliminară a codului R, la cererea echipei; folosirea lui se declară în Anexa 1.
 # =============================================================================
 
 
