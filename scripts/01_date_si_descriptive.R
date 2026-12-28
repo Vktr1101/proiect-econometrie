@@ -1,6 +1,6 @@
 # Proiect Econometrie - Aplicatia 1: Cine cumpara online?
 # Partea 1: citirea datelor, curatare si analiza exploratorie
-# Responsabil: Stoica Andrei
+# Responsabil: Stoica Andrei Vlad
 #
 # Intrebarea: ce explica diferentele dintre regiunile Uniunii Europene la
 # procentul de persoane care cumpara online?
@@ -15,7 +15,7 @@
 # Citeste: data/date_eurostat.xlsx
 # Scrie: data/date_curate.csv (folosit de partile 2 si 3) si output/01_*
 #
-# Structura urmeaza Seminarul 7
+# Structura urmeaza seminarul 7
 # Claude a verificat si ajutat la corectarea preliminara a codului R,
 # la cererea echipei; folosirea lui este declarata in Anexa 1
 

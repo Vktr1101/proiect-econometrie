@@ -1,12 +1,12 @@
 # Proiect Econometrie - Aplicatia 1: Cine cumpara online?
 # Partea 2: regresia multipla, testele si corectiile
-# Responsabil: Matei Sandu
+# Responsabil: Sandu Matei
 #
 # Ce face scriptul:
 #   1. scrie modelul si semnele asteptate
 #   2. estimeaza modelul de baza si testeaza coeficientii
 #   3. verifica forma functionala (RESET) si repara modelul
-#   4. verifica celelalte ipoteze, in ordinea din Seminarul 7
+#   4. verifica celelalte ipoteze, in ordinea din seminarul 7
 #   5. corecteaza erorile standard (erori robuste)
 #   6. compara mai multe variante ale modelului (robustete)
 #   7. verifica previziunile pe setul de testare
@@ -14,7 +14,7 @@
 # Citeste: data/date_curate.csv (facut de partea 1)
 # Scrie: output/02_*
 #
-# Structura urmeaza Seminarul 7
+# Structura urmeaza seminarul 7
 # Claude a verificat si ajutat la corectarea preliminara a codului R,
 # la cererea echipei; folosirea lui este declarata in Anexa 1
 
