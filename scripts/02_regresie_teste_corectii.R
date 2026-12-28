@@ -1,110 +1,98 @@
-# =============================================================================
-#  PROIECT ECONOMETRIE – Aplicația 1: Cine cumpără online?
-#  Partea 2 din 3: regresia multiplă, testele și corecțiile
-#  Responsabil: Matei Sandu
+# Proiect Econometrie - Aplicatia 1: Cine cumpara online?
+# Partea 2: regresia multipla, testele si corectiile
+# Responsabil: Matei Sandu
 #
-#  Ce face scriptul:
-#     1. scrie modelul și semnele așteptate
-#     2. estimează modelul de bază și testează coeficienții
-#     3. verifică forma funcțională (RESET) și repară modelul
-#     4. verifică celelalte ipoteze, în ordinea din Seminarul 7
-#     5. corectează erorile standard (erori robuste)
-#     6. compară mai multe variante ale modelului (robustețe)
-#     7. verifică previziunile pe setul de testare
+# Ce face scriptul:
+#   1. scrie modelul si semnele asteptate
+#   2. estimeaza modelul de baza si testeaza coeficientii
+#   3. verifica forma functionala (RESET) si repara modelul
+#   4. verifica celelalte ipoteze, in ordinea din Seminarul 7
+#   5. corecteaza erorile standard (erori robuste)
+#   6. compara mai multe variante ale modelului (robustete)
+#   7. verifica previziunile pe setul de testare
 #
-#  Citește:  data/date_curate.csv (făcut de partea 1)
-#  Scrie:    output/02_*
+# Citeste: data/date_curate.csv (facut de partea 1)
+# Scrie: output/02_*
 #
-#  Structura urmează Seminarul 7. Claude (Anthropic) a făcut redactarea
-#  preliminară a codului R, la cererea echipei; folosirea lui se declară în Anexa 1.
-# =============================================================================
+# Structura urmeaza Seminarul 7
+# Claude a verificat si ajutat la corectarea preliminara a codului R,
+# la cererea echipei; folosirea lui este declarata in Anexa 1
 
 
-# -----------------------------------------------------------------------------
-# 0. PREGĂTIRE
-# -----------------------------------------------------------------------------
 library(dplyr)
 library(ggplot2)
-library(stargazer)   # tabele de regresie
-library(lmtest)      # resettest, bptest, coeftest
-library(sandwich)    # vcovHC – erori standard robuste
-library(car)         # vif
-library(tseries)     # jarque.bera.test
-library(caret)       # RMSE, MAE, train
+library(stargazer) # tabele de regresie
+library(lmtest) # resettest, bptest, coeftest
+library(sandwich) # vcovHC - erori standard robuste
+library(car) # vif
+library(tseries) # jarque.bera.test
+library(caret) # RMSE, MAE, train
 
 date <- read.csv("data/date_curate.csv")
-nrow(date)                                  # 189 de regiuni
+nrow(date) # 189 de regiuni
 
 
-# =============================================================================
-# 1. MODELUL ȘI SEMNELE AȘTEPTATE
-# =============================================================================
-#   cumparaturi = β0 + β1·lpib + β2·studii + β3·somaj + β4·varsta + u
+# 1. Modelul si semnele asteptate
+# cumparaturi = b0 + b1*lpib + b2*studii + b3*somaj + b4*varsta + u
 #
-#   lpib   (+)  venituri mai mari, deci mai mulți bani de cheltuit
-#   studii (+)  competențe digitale mai bune și mai multă încredere în plata online
-#   somaj  (−)  mai puțini oameni cu venituri stabile
-#   varsta (−)  populația mai în vârstă folosește mai puțin magazinele online
+# lpib (+) venituri mai mari, deci mai multi bani de cheltuit
+# studii (+) competente digitale mai bune si mai multa incredere in plata online
+# somaj (-) mai putini oameni cu venituri stabile
+# varsta (-) populatia mai in varsta foloseste mai putin magazinele online
 
 
-# =============================================================================
-# 2. MODELUL DE BAZĂ
-# =============================================================================
+# 2. Modelul de baza
 model_1 <- lm(cumparaturi ~ lpib + studii + somaj + varsta, data = date)
 summary(model_1)
-confint(model_1)                            # intervale de încredere 95%
+confint(model_1) # intervale de incredere 95%
 
-# Contează PIB-ul și studiile împreună? Testul F pe grup (Seminarul 4)
+# Conteaza PIB-ul si studiile impreuna? Testul F pe grup conform seminarului 4
 anova(lm(cumparaturi ~ somaj + varsta, data = date), model_1)
 
 
-# =============================================================================
-# 3. FORMA FUNCȚIONALĂ: TESTUL RESET
-# =============================================================================
+# 3. Forma functionala: testul RESET
 # H0: modelul este corect specificat
-resettest(model_1)                          # p < 0,05: respingem H0, modelului îi lipsește ceva
+resettest(model_1) # p < 0.05: respingem H0, modelului ii lipseste ceva
 
-# Ce am omis? Cine nu folosește internetul nu poate cumpăra online. Adăugăm
-# procentul celor care folosesc internetul zilnic, cu semn așteptat (+).
+# Ce am omis? Cine nu foloseste internetul nu poate cumpara online.
+# Adaugam procentul celor care folosesc internetul zilnic, cu semn asteptat (+).
 model_2 <- lm(cumparaturi ~ lpib + studii + somaj + varsta + internet, data = date)
 summary(model_2)
 confint(model_2)
-anova(model_1, model_2)                     # p < 0,05: internetul aduce informație nouă
-resettest(model_2)                          # p > 0,05: nu mai respingem H0
+anova(model_1, model_2) # p < 0.05: internetul aduce informatie noua
+resettest(model_2) # p > 0.05: nu mai respingem H0
 
 
-# =============================================================================
-# 4. CELELALTE IPOTEZE, PENTRU model_2
-# =============================================================================
+# 4. Celelalte ipoteze, pentru model_2
 date <- date %>% mutate(e = residuals(model_2), yhat = fitted(model_2))
 n <- nobs(model_2)
 
-# 4.1 Puncte influente: distanța Cook ------------------------------------------
+# 4.1 Puncte influente: distanta Cook
 cook <- cooks.distance(model_2)
 date %>% mutate(cook = cook) %>% filter(cook > 4 / n) %>%
   select(cod, regiune, cumparaturi, yhat, cook) %>% arrange(-cook)
-# Nu le eliminăm automat. Le verificăm la robustețe (secțiunea 6).
+# Nu le eliminam automat, le verificam la robustete (sectiunea 6)
 
-# 4.2 Multicoliniaritate: VIF --------------------------------------------------
-vif(model_2)                                # toate sub 5: nicio problemă
+# 4.2 Multicoliniaritate: VIF
+vif(model_2) # toate sub 5: nicio problema
 
-# 4.3 Homoscedasticitate -------------------------------------------------------
+# 4.3 Homoscedasticitate
 ggplot(date, aes(x = yhat, y = e)) +
   geom_point(colour = "#257de0", alpha = 0.6) +
   geom_hline(yintercept = 0, colour = "#191919") +
-  labs(title = "Reziduuri și valori ajustate, model_2", x = "Valori ajustate", y = "Reziduuri") +
+  labs(title = "Reziduuri si valori ajustate, model_2", x = "Valori ajustate", y = "Reziduuri") +
   theme_bw()
 ggsave("output/02_reziduuri.png", width = 7, height = 4.5)
 
-# H0: varianța erorilor este constantă
-bptest(model_2)                                       # Breusch-Pagan
-bptest(model_2, ~ yhat + I(yhat^2), data = date)      # White, varianta cu ŷ și ŷ² (Seminarul 5)
+# H0: varianta erorilor este constanta
+bptest(model_2) # Breusch-Pagan
+bptest(model_2, ~ yhat + I(yhat^2), data = date) # White, varianta cu yhat si yhat^2 (seminarul 5)
 
-# 4.4 Autocorelare -------------------------------------------------------------
-# Nu testăm: sunt date transversale, iar ordinea regiunilor nu înseamnă nimic.
-# Durbin-Watson se folosește la serii de timp (Seminarul 6, Cursul 13).
+# 4.4 Autocorelare
+# Nu testam: sunt date transversale, iar ordinea regiunilor nu conteaza
+# Durbin-Watson se foloseste la serii de timp (seminarul 6 si cursul 13)
 
-# 4.5 Normalitatea erorilor ----------------------------------------------------
+# 4.5 Normalitatea erorilor
 # H0: erorile sunt distribuite normal
 jarque.bera.test(date$e)
 shapiro.test(date$e)
@@ -115,7 +103,7 @@ ggplot(date, aes(sample = e)) +
   theme_bw()
 ggsave("output/02_qq.png", width = 6, height = 4.5)
 
-# 4.6 Sinteza ipotezelor -------------------------------------------------------
+# 4.6 Sinteza ipotezelor
 sinteza <- data.frame(
   test    = c("RESET", "Breusch-Pagan", "White", "Jarque-Bera", "Shapiro-Wilk"),
   H0      = c("forma este corecta", "varianta constanta", "varianta constanta",
@@ -130,25 +118,21 @@ sinteza <- data.frame(
               shapiro.test(residuals(model_2))$p.value))
 sinteza$model_1 <- round(sinteza$model_1, 4)
 sinteza$model_2 <- round(sinteza$model_2, 4)
-sinteza                                     # valorile sunt p-value; sub 0,05 respingem H0
+sinteza # valorile sunt p-value; sub 0.05 respingem H0
 write.csv(sinteza, "output/02_ipoteze.csv", row.names = FALSE)
 
 
-# =============================================================================
-# 5. CORECȚIA: ERORI STANDARD ROBUSTE
-# =============================================================================
-# Breusch-Pagan respinge H0, White nu. Mergem pe varianta prudentă: erori robuste.
-# Coeficienții rămân aceiași; se recalculează erorile standard, t și p.
+# 5. Corectia: erori standard robuste
+# Breusch-Pagan respinge H0, White nu. Mergem pe varianta prudenta: erori robuste.
+# Coeficientii raman aceiasi; se recalculeaza erorile standard, t si p.
 coeftest(model_2, vcov. = vcovHC(model_2, type = "HC1"))
 
 
-# =============================================================================
-# 6. ROBUSTEȚE: REZISTĂ REZULTATELE?
-# =============================================================================
-# fără punctele influente (Cook)
+# 6. Robustete: rezista rezultatele?
+# fara punctele influente (Cook)
 model_2_cook <- lm(cumparaturi ~ lpib + studii + somaj + varsta + internet,
                    data = date[cook <= 4 / n, ])
-# fără Franța: Eurostat marchează toate regiunile ei cu „fiabilitate redusă”
+# fara Franta: Eurostat marcheaza toate regiunile ei cu "fiabilitate redusa"
 model_2_fr <- lm(cumparaturi ~ lpib + studii + somaj + varsta + internet,
                  data = filter(date, tara != "FR"))
 
@@ -160,10 +144,8 @@ stargazer(model_1, model_2, model_2_cook, model_2_fr, type = "html",
           keep.stat = c("n", "rsq", "adj.rsq"), out = "output/02_robustete.html")
 
 
-# =============================================================================
-# 7. CÂT DE BINE PREVEDE MODELUL?
-# =============================================================================
-# Estimăm pe setul de antrenare și verificăm pe regiuni pe care modelul nu le-a văzut.
+# 7. Cat de bine prevede modelul?
+# Estimam pe setul de antrenare si verificam pe regiuni pe care modelul nu le-a vazut
 train_set <- filter(date, set == "train")
 test_set  <- filter(date, set == "test")
 c(train = nrow(train_set), test = nrow(test_set))
@@ -172,7 +154,7 @@ m1_train <- lm(cumparaturi ~ lpib + studii + somaj + varsta, data = train_set)
 m2_train <- lm(cumparaturi ~ lpib + studii + somaj + varsta + internet, data = train_set)
 pred_1     <- predict(m1_train, newdata = test_set)
 pred_2     <- predict(m2_train, newdata = test_set)
-pred_naiv  <- rep(mean(train_set$cumparaturi), nrow(test_set))   # modelul naiv: media
+pred_naiv  <- rep(mean(train_set$cumparaturi), nrow(test_set)) # modelul naiv: media
 
 evaluare <- data.frame(
   model = c("naiv (media)", "model_1", "model_2"),
@@ -181,10 +163,10 @@ evaluare <- data.frame(
   MAE   = c(MAE(pred_naiv, test_set$cumparaturi), MAE(pred_1, test_set$cumparaturi),
             MAE(pred_2, test_set$cumparaturi)))
 evaluare
-sd(date$cumparaturi)                        # reperul: abaterea standard a lui y
+sd(date$cumparaturi) # reperul: abaterea standard a lui y
 write.csv(evaluare, "output/02_evaluare_test.csv", row.names = FALSE)
 
-# Validare încrucișată cu 5 grupe (Seminarul 7): rezultatul depinde mai puțin de împărțire
+# Validare incrucisata cu 5 grupe (seminarul 7)
 set.seed(123)
 cv <- train(cumparaturi ~ lpib + studii + somaj + varsta + internet, data = date,
             method = "lm", trControl = trainControl(method = "cv", number = 5))
